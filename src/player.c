@@ -54,7 +54,6 @@ void print_player_card(const Player *p, const Item *catalog, int day, int hour) 
     printf("Имя: %s\n", p->name);
     printf("Текущее время: День %d, %02d:00\n", day, hour);
     printf("Здоровье: %d/%d | Выносливость: %d/%d | Золото: %d\n", p->hp, p->max_hp, p->stamina, p->max_stamina, p->gold);
-    printf("Координаты на карте: X=%d, Y=%d\n", p->x, p->y);
     printf("Эффект: ");
     switch(p->active_buff.type) {
         case STATUS_STRAIN: 

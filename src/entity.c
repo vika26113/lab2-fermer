@@ -51,7 +51,7 @@ Entity* generate_entities(Map *m, int floor_level, int *entity_count, Player *p)
         } else {
             ents[i].type = ENT_MONSTER;
             ents[i].symbol = 'M';
-            ents[i].hp = 20 + (floor_level * (FLOOR_MULTIPLIER * 2));
+            ents[i].hp = 10 + (floor_level * FLOOR_MULTIPLIER);
             ents[i].attack = 5 + (floor_level * FLOOR_MULTIPLIER);
             ents[i].defense = 2 + (floor_level * (FLOOR_MULTIPLIER / 2));
             ents[i].drop_item_id = 6;

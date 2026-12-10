@@ -305,7 +305,11 @@ void start_expedition(GameState *gs) {
 
 void game_loop(GameState *gs) {
     while (1) {
-        printf("\n=== Весёлый фермер ===\n");
+        if (gs->player != NULL) {
+            printf("\n=== Весёлый фермер: %s ===\n", gs->player->name);
+        } else {
+            printf("\n=== Весёлый фермер (Персонаж не создан) ===\n");
+        }
         printf("[1] Создать/пересоздать персонажа\n");
         printf("[2] Карточка персонажа\n");
         printf("[3] Управление временем и режим дня\n"); 
