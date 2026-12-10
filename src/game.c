@@ -340,7 +340,7 @@ void game_loop(GameState *gs) {
                     if (input_int(0, 1) == 1) free_player(&gs->player);
                     else break;
                 }
-                gs->player = create_player();
+                gs->player = create_player(NULL);
                 break;
             case 2: 
                 print_player_card(gs->player, gs->catalog, gs->day, gs->hour); 

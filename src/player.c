@@ -4,14 +4,21 @@
 #include "player.h"
 #include "utils.h"
 
-Player* create_player() {
+Player* create_player(const char *preset_name) {
     Player *p = (Player*)malloc(sizeof(Player));
     if (p == NULL) {
         printf("Ошибка выделения памяти!\n");
         return NULL;
     }
-    printf("Введите имя фермера (до 31 символа): ");
-    input_string(p->name, MAX_NAME_LEN);
+    if (preset_name != NULL && strlen(preset_name) > 0) {
+        strncpy(p->name, preset_name, MAX_NAME_LEN - 1);
+        p->name[MAX_NAME_LEN - 1] = '\0';
+        printf("Создан персонаж с именем: %s\n", p->name);
+    } else {
+        printf("Введите имя вашего фермера (до 31 символа): ");
+        input_string(p->name, MAX_NAME_LEN);
+        if (strlen(p->name) == 0) strcpy(p->name, "Фермер");
+    }
     p->max_hp = 100;
     p->hp = p->max_hp;
     p->max_stamina = 50;
@@ -23,6 +30,16 @@ Player* create_player() {
     p->defense = 2;
     p->exp = 0;
     p->level = 1;
+    p->stats.total_steps = 0;
+    p->stats.resources_collected = 0;
+    p->stats.potions_collected = 0;
+    p->stats.enemies_defeated = 0;
+    p->stats.max_floor = 1;
+    p->stats.max_damage_dealt = 0;
+    p->stats.max_damage_received = 0;
+    p->stats.min_floor_time = 999999.0;
+    p->stats.total_time_played = 0.0;
+    p->session_start_time = time(NULL);
     for (int i = 0; i < INVENTORY_SIZE; i++) p->inventory[i] = ITEM_EMPTY; 
     p->inventory[0] = 1;
     p->inventory[1] = 2; 
@@ -155,4 +172,19 @@ void add_item_to_player(Player *p, int item_id) {
             return;
         }
     }
+}
+
+void print_stats(const Player *p, const Item *catalog) {
+    if (p == NULL) { printf("Нет персонажа!\n"); return; }
+    printf("\n--- СТАТИСТИКА ПЕРСОНАЖА ---\n");
+    printf("Всего шагов: %d\n", p->stats.total_steps);
+    printf("Добыто ресурсов: %d\n", p->stats.resources_collected);
+    printf("Собрано аптечек: %d\n", p->stats.potions_collected);
+    printf("Побеждено монстров: %d\n", p->stats.enemies_defeated);
+    printf("Максимальный этаж: %d\n", p->stats.max_floor);
+    printf("Макс. нанесенный урон: %d\n", p->stats.max_damage_dealt);
+    printf("Макс. полученный урон: %d\n", p->stats.max_damage_received);
+    printf("Рекорд скорости этажа: %.0f сек.\n", p->stats.min_floor_time == 999999.0 ? 0.0 : p->stats.min_floor_time);
+    printf("Всего времени в игре: %.0f сек.\n", p->stats.total_time_played);
+    printf("----------------------------\n");
 }
