@@ -9,6 +9,7 @@ typedef struct {
     Player *player;
     Map *map;
     Item catalog[MAX_ITEMS];
+    int godmode;
 } GameState;
 
 void init_game(GameState *gs);
