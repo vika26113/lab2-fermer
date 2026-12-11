@@ -4,6 +4,7 @@
 #include "game.h"
 #include "utils.h"
 #include "entity.h"
+#include "save.h"
 
 void init_game(GameState *gs) {
     gs->day = 1;
