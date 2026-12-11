@@ -106,14 +106,20 @@ int interact_with_entity(Entity *e, Player *p, Item *catalog, char *log_msg, int
             sprintf(log_msg, "Вы нанесли %d урона. Осталось прочности: %d/%d", p->attack, e->hp, e->max_hp);
         }
     } else if (e->type == ENT_HEAL) {
-        p->hp += 20; if (p->hp > p->max_hp) p->hp = p->max_hp;
-        p->stamina += 15; if (p->stamina > p->max_stamina) p->stamina = p->max_stamina;
+        p->hp += 20; 
+        if (p->hp > p->max_hp) p->hp = p->max_hp;
+        p->stamina += 15; 
+        if (p->stamina > p->max_stamina) p->stamina = p->max_stamina;
         e->is_alive = 0;
+        p->stats.potions_collected++;
         sprintf(log_msg, "Вы восстановили здоровье и выносливость!");
     } else if (e->type == ENT_MONSTER) {
         int dmg_to_mon = p->attack - (e->defense / 2);
         if (dmg_to_mon < 1) dmg_to_mon = 1;
         e->hp -= dmg_to_mon;
+        if (dmg_to_mon > p->stats.max_damage_dealt) {
+            p->stats.max_damage_dealt = dmg_to_mon;
+        }
         if (e->hp <= 0) {
             e->is_alive = 0;
             (*monsters_killed)++;
@@ -144,6 +150,9 @@ int interact_with_entity(Entity *e, Player *p, Item *catalog, char *log_msg, int
         } else {
             int dmg_to_p = e->attack - (p->defense / 2);
             if (dmg_to_p < 1) dmg_to_p = 1;
+            if (dmg_to_p > p->stats.max_damage_received) {
+                p->stats.max_damage_received = dmg_to_p;
+            }
             p->hp -= dmg_to_p;
             sprintf(log_msg, "Вы нанесли %d урона. Монстр ударил вас на %d.", dmg_to_mon, dmg_to_p);
         }

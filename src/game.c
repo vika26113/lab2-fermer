@@ -246,10 +246,18 @@ void start_expedition(GameState *gs) {
                 strcpy(log_msg, "Путь заблокирован.");
                 continue;
             }
+            if (res == 'M' || res == 'T') {
+                gs->player->stats.total_steps++; 
+            }
             int stamina_cost = 1;
             if (gs->player->active_buff.type == STATUS_STRAIN) stamina_cost = 2;
             else if (gs->player->active_buff.type == STATUS_VIGOR) stamina_cost = 0;
-            gs->player->stamina -= stamina_cost;
+            if (gs->godmode) {
+                gs->player->stamina = gs->player->max_stamina; 
+            } else {
+                gs->player->stamina -= stamina_cost;
+                if (gs->player->stamina < 0) gs->player->stamina = 0;
+            }
             if (gs->player->stamina < 0) gs->player->stamina = 0;
             if (gs->player->active_buff.type == STATUS_POISON) gs->player->hp -= 2;
             if (gs->player->active_buff.type != STATUS_NONE) {
@@ -300,6 +308,11 @@ void start_expedition(GameState *gs) {
             break;
         }
     }
+    if (gs->godmode) {
+        gs->player->hp = gs->player->max_hp;
+    }
+    gs->player->stats.resources_collected += resources_mined;
+    gs->player->stats.enemies_defeated += monsters_killed;
     FILE *f = fopen("diary.txt", "a");
     if (f) {
         fprintf(f, "=== ОТЧЕТ О ПОХОДЕ ===\n");
