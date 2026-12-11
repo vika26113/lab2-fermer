@@ -303,6 +303,53 @@ void start_expedition(GameState *gs) {
     free_entities(&entities);
 }
 
+int handle_exit_game(GameState *gs) {
+    printf("Выход из игры.\n");
+    if (gs->player) {
+        print_stats(gs->player, gs->catalog); 
+        free_player(&gs->player);
+    }
+    if (gs->map) free_map(&gs->map);
+    return 1; 
+}
+
+void handle_create_player(GameState *gs) {
+    if (gs->player != NULL) {
+        printf("Удалить текущего? (1-Да, 0-Нет): ");
+        if (input_int(0, 1) == 1) {
+            free_player(&gs->player);
+        } else {
+            printf("Создание отменено.\n");
+            return;
+        }
+    }
+    gs->player = create_player(NULL); 
+}
+
+void handle_save_game(GameState *gs) {
+    if (!gs->player) { printf("Нет персонажа для сохранения!\n"); return; }
+    if (gs->godmode) { printf("В режиме --godmode сохранение заблокировано!\n"); return; }
+    if (save_game(gs->player, gs->day, gs->hour, "save.txt")) {
+        printf("Игра сохранена в save.txt!\n");
+    } else {
+        printf("Ошибка сохранения!\n");
+    }
+}
+
+void handle_load_game(GameState *gs) {
+    if (gs->player) {
+        printf("Удалить текущего перед загрузкой? (1-Да, 0-Нет): ");
+        if (input_int(0, 1) == 1) free_player(&gs->player);
+        else return;
+    }
+    gs->player = load_game(&gs->day, &gs->hour, "save.txt");
+    if (gs->player) {
+        printf("Загружен персонаж: %s\n", gs->player->name);
+    } else {
+        printf("Файл save.txt не найден или поврежден!\n");
+    }
+}
+
 void game_loop(GameState *gs) {
     while (1) {
         if (gs->player != NULL) {
@@ -321,26 +368,29 @@ void game_loop(GameState *gs) {
         printf("[9] Дневник\n");
         printf("[10] Скупщик\n");
         printf("[11] Отправиться в приключение\n");
+        printf("[S] Сохранить персонажа\n");
+        printf("[L] Загрузить персонажа\n");
+        printf("[P] Показать статистику\n");
         printf("[0] Выход\n");
         printf("Выберите пункт меню: ");
-        int choice = input_int(0, 11);
+        char input_buf[10];
+        input_string(input_buf, sizeof(input_buf));
+        char choice = input_buf[0];
+        if (choice >= '0' && choice <= '9') {
+            int num = choice - '0';
+            if (input_buf[1] != '\0') num = num * 10 + (input_buf[1] - '0');
+            choice = num;
+        }
         if (choice != 0 && choice != 1 && gs->player == NULL) {
             printf("\nОшибка: Сначала создайте персонажа!\n");
             continue;
         }
         switch (choice) {
             case 0:
-                printf("Выход из игры.\n");
-                if (gs->player) free_player(&gs->player);
-                if (gs->map) free_map(&gs->map);
-                return;
+                if (handle_exit_game(gs)) return; 
+                break;
             case 1:
-                if (gs->player) {
-                    printf("Удалить текущего? (1-Да, 0-Нет): ");
-                    if (input_int(0, 1) == 1) free_player(&gs->player);
-                    else break;
-                }
-                gs->player = create_player(NULL);
+                handle_create_player(gs);
                 break;
             case 2: 
                 print_player_card(gs->player, gs->catalog, gs->day, gs->hour); 
@@ -372,6 +422,18 @@ void game_loop(GameState *gs) {
             case 11:
                 if (gs->player) start_expedition(gs);
                 else printf("Сначала создайте персонажа!\n");
+                break;
+            case 'S':
+                handle_save_game(gs);
+                break;
+            case 'L':
+                handle_load_game(gs);
+                break;
+            case 'P':
+                print_stats(gs->player, gs->catalog);
+                break;
+            default:
+                printf("Неверный пункт меню!\n");
                 break;
         }
     }
