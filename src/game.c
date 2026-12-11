@@ -131,8 +131,15 @@ void evaluate_inventory_at_merchant(GameState *gs) {
 }
 
 void start_expedition(GameState *gs) {
-    if (gs->player->stamina <= 0) { printf("Нет сил! Идите спать.\n"); return; }
-    if (gs->hour >= 2 && gs->hour < 8) { printf("Ночью походы запрещены!\n"); return; }
+    time_t floor_start_time = time(NULL);
+    if (gs->player->stamina <= 0) { 
+        printf("Нет сил! Идите спать.\n"); 
+        return; 
+    }
+    if (gs->hour >= 2 && gs->hour < 8) { 
+        printf("Ночью походы запрещены!\n"); 
+        return; 
+    }
     gs->map = generate_map(1);
     int entity_count = 0;
     Entity *entities = generate_entities(gs->map, 1, &entity_count, gs->player);
@@ -259,6 +266,11 @@ void start_expedition(GameState *gs) {
             }
             if (res == 'T') strcpy(log_msg, "Вы наступили на руну и телепортировались!");
             if (res == 'U') {
+                time_t floor_end_time = time(NULL);
+                double elapsed = difftime(floor_end_time, floor_start_time);
+                if (elapsed < gs->player->stats.min_floor_time) gs->player->stats.min_floor_time = elapsed;
+                floor_start_time = time(NULL);
+                if (floor > gs->player->stats.max_floor) gs->player->stats.max_floor = floor;
                 floor++;
                 gs->player->stamina -= 5;
                 gs->player->gold += BASE_GOLD_MULTIPLIER * floor;
@@ -301,6 +313,9 @@ void start_expedition(GameState *gs) {
     }
     free_map(&gs->map);
     free_entities(&entities);
+    time_t session_end = time(NULL);
+    gs->player->stats.total_time_played += difftime(session_end, gs->player->session_start_time);
+    gs->player->session_start_time = time(NULL);
 }
 
 int handle_exit_game(GameState *gs) {
