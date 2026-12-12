@@ -26,8 +26,8 @@ Player* create_player(const char *preset_name) {
     p->gold = 0;
     p->x = 0; 
     p->y = 0;
-    p->attack = 5;
-    p->defense = 2;
+    p->attack = 10;
+    p->defense = 5;
     p->exp = 0;
     p->level = 1;
     p->stats.total_steps = 0;
