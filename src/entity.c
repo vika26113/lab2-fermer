@@ -84,7 +84,7 @@ void check_level_up(Player *p, char *log_msg) {
     }
 }
 
-int interact_with_entity(Entity *e, Player *p, Item *catalog, char *log_msg, int *resources_mined, int *monsters_killed) {
+int interact_with_entity(Entity *e, Player *p, Item *catalog, char *log_msg, int *resources_mined, int *monsters_killed, int godmode) {
     if (e->type == ENT_TABLE || e->type == ENT_ROCK) {
         e->hp -= p->attack;
         if (e->hp <= 0) {
@@ -111,13 +111,13 @@ int interact_with_entity(Entity *e, Player *p, Item *catalog, char *log_msg, int
         p->stamina += 15; 
         if (p->stamina > p->max_stamina) p->stamina = p->max_stamina;
         e->is_alive = 0;
-        p->stats.potions_collected++;
+        if (!godmode) p->stats.potions_collected++;
         sprintf(log_msg, "Вы восстановили здоровье и выносливость!");
     } else if (e->type == ENT_MONSTER) {
         int dmg_to_mon = p->attack - (e->defense / 2);
         if (dmg_to_mon < 1) dmg_to_mon = 1;
         e->hp -= dmg_to_mon;
-        if (dmg_to_mon > p->stats.max_damage_dealt) {
+        if (!godmode && dmg_to_mon > p->stats.max_damage_dealt) {
             p->stats.max_damage_dealt = dmg_to_mon;
         }
         if (e->hp <= 0) {
@@ -150,11 +150,15 @@ int interact_with_entity(Entity *e, Player *p, Item *catalog, char *log_msg, int
         } else {
             int dmg_to_p = e->attack - (p->defense / 2);
             if (dmg_to_p < 1) dmg_to_p = 1;
-            if (dmg_to_p > p->stats.max_damage_received) {
+            if (godmode) {
+                sprintf(log_msg, "Godmode: Вы нанесли %d урона. Монстр ударил вас, но урон проигнорирован.", dmg_to_mon);
+            } else {
+                if (dmg_to_p > p->stats.max_damage_received) {
                 p->stats.max_damage_received = dmg_to_p;
+                }
+                p->hp -= dmg_to_p;
+                sprintf(log_msg, "Вы нанесли %d урона. Монстр ударил вас на %d.", dmg_to_mon, dmg_to_p);
             }
-            p->hp -= dmg_to_p;
-            sprintf(log_msg, "Вы нанесли %d урона. Монстр ударил вас на %d.", dmg_to_mon, dmg_to_p);
         }
     }
     return 1;

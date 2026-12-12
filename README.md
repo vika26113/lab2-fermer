@@ -23,5 +23,6 @@
 
 *Дополнительно:* Возможность толкать предметы на карте
 
-## Команда для компиляции
+## Команда для компиляции и запуска
 gcc src/main.c src/game.c src/player.c src/map.c src/utils.c src/entity.c src/save.c -o game.exe
+.\game.exe save.txt

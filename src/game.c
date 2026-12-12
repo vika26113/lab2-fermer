@@ -213,9 +213,11 @@ void start_expedition(GameState *gs) {
             printf("Выбор: ");
             int act = input_int(0, 1);
             if (act == 0) {
-                gs->player->stamina -= 2;
-                if (gs->player->stamina < 0) gs->player->stamina = 0;
-                interact_with_entity(target, gs->player, gs->catalog, log_msg, &resources_mined, &monsters_killed);
+                if (!gs->godmode) {
+                    gs->player->stamina -= 2;
+                    if (gs->player->stamina < 0) gs->player->stamina = 0;
+                }
+                interact_with_entity(target, gs->player, gs->catalog, log_msg, &resources_mined, &monsters_killed, gs->godmode);
             } else {
                 int push_y = new_y + (new_y - gs->player->y);
                 int push_x = new_x + (new_x - gs->player->x);
@@ -234,8 +236,10 @@ void start_expedition(GameState *gs) {
                     target->x = push_x;
                     target->y = push_y;
                     move_hero(gs->map, gs->player, action);
-                    gs->player->stamina -= 1;
-                    if (gs->player->stamina < 0) gs->player->stamina = 0;
+                    if (!gs->godmode) {
+                        gs->player->stamina -= 1;
+                        if (gs->player->stamina < 0) gs->player->stamina = 0;
+                    }
                     strcpy(log_msg, "Вы передвинули объект.");
                 } else {
                     strcpy(log_msg, "Передвинуть нельзя: там препятствие.");
@@ -248,7 +252,7 @@ void start_expedition(GameState *gs) {
                 continue;
             }
             if (res == 'M' || res == 'T') {
-                gs->player->stats.total_steps++; 
+                if (!gs->godmode) gs->player->stats.total_steps++;
             }
             int stamina_cost = 1;
             if (gs->player->active_buff.type == STATUS_STRAIN) stamina_cost = 2;
@@ -260,7 +264,12 @@ void start_expedition(GameState *gs) {
                 if (gs->player->stamina < 0) gs->player->stamina = 0;
             }
             if (gs->player->stamina < 0) gs->player->stamina = 0;
-            if (gs->player->active_buff.type == STATUS_POISON) gs->player->hp -= 2;
+            if (gs->player->active_buff.type == STATUS_POISON) {
+                if (!gs->godmode) { 
+                    gs->player->hp -= 2;
+                    printf("[!] Отравление: -2 HP!\n");
+                }
+            }
             if (gs->player->active_buff.type != STATUS_NONE) {
                 gs->player->active_buff.steps_left--;
                 if (gs->player->active_buff.steps_left <= 0) gs->player->active_buff.type = STATUS_NONE;
@@ -277,11 +286,13 @@ void start_expedition(GameState *gs) {
             if (res == 'U') {
                 time_t floor_end_time = time(NULL);
                 double elapsed = difftime(floor_end_time, floor_start_time);
-                if (elapsed < gs->player->stats.min_floor_time) gs->player->stats.min_floor_time = elapsed;
+                if (!gs->godmode && elapsed < gs->player->stats.min_floor_time) gs->player->stats.min_floor_time = elapsed;
                 floor_start_time = time(NULL);
-                if (floor > gs->player->stats.max_floor) gs->player->stats.max_floor = floor;
+                if (!gs->godmode && floor > gs->player->stats.max_floor) gs->player->stats.max_floor = floor;
                 floor++;
+                if (!gs->godmode) {
                 gs->player->stamina -= 5;
+                }
                 gs->player->gold += BASE_GOLD_MULTIPLIER * floor;
                 gs->hour++;
                 if (gs->hour >= 24) { gs->hour -= 24; gs->day++; }
@@ -297,7 +308,7 @@ void start_expedition(GameState *gs) {
                 strcpy(log_msg, "Вы поднялись на новый этаж!");
             }
         }
-        if (gs->player->stamina <= 0 || gs->player->hp <= 0 || (gs->hour >= 2 && gs->hour < 8)) {
+        if (!gs->godmode && (gs->player->stamina <= 0 || gs->player->hp <= 0 || (gs->hour >= 2 && gs->hour < 8))) {
             printf("\n!!! Обморок или ночь !!!\nСпасатели забрали половину золота.\n");
             gs->player->gold /= 2;
             gs->player->stamina = 0;
@@ -312,8 +323,13 @@ void start_expedition(GameState *gs) {
     if (gs->godmode) {
         gs->player->hp = gs->player->max_hp;
     }
-    gs->player->stats.resources_collected += resources_mined;
-    gs->player->stats.enemies_defeated += monsters_killed;
+    if (!gs->godmode) { 
+        gs->player->stats.resources_collected += resources_mined;
+        gs->player->stats.enemies_defeated += monsters_killed;
+        time_t session_end = time(NULL);
+        gs->player->stats.total_time_played += difftime(session_end, gs->player->session_start_time);
+    }
+    gs->player->session_start_time = time(NULL);
     FILE *f = fopen("diary.txt", "a");
     if (f) {
         fprintf(f, "=== ОТЧЕТ О ПОХОДЕ ===\n");
@@ -335,7 +351,6 @@ void start_expedition(GameState *gs) {
 int handle_exit_game(GameState *gs) {
     printf("Выход из игры.\n");
     if (gs->player) {
-        print_stats(gs->player, gs->catalog); 
         free_player(&gs->player);
     }
     if (gs->map) free_map(&gs->map);
