@@ -35,6 +35,8 @@ int main(int argc, char *argv[]) {
             godmode = 1;
         } else if (strcmp(argv[i], "--name") == 0 && i + 1 < argc) {
             strcpy(preset_name, argv[++i]);
+        } else if (argv[i][0] != '-') { 
+            strcpy(load_file, argv[i]);
         }
     }
     if (!seed_set) srand(time(NULL));

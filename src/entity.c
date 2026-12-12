@@ -70,7 +70,7 @@ void free_entities(Entity **entities) {
 }
 
 void check_level_up(Player *p, char *log_msg) {
-    while (p->exp >= p->level * 20) {
+    while (p->exp >= p->level * EXP_PER_LEVEL) {
         p->exp -= p->level * 20;
         p->level++;
         p->max_hp += 10;

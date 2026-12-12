@@ -4,6 +4,8 @@
 #include <time.h>
 #define INVENTORY_SIZE 10
 #define ITEM_EMPTY 0
+#define EXP_PER_LEVEL 20
+#define BUFF_CHANCE_PERCENT 5
 
 typedef enum {
     STATUS_NONE = 0,

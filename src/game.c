@@ -265,7 +265,7 @@ void start_expedition(GameState *gs) {
                 gs->player->active_buff.steps_left--;
                 if (gs->player->active_buff.steps_left <= 0) gs->player->active_buff.type = STATUS_NONE;
             }
-            if (gs->player->active_buff.type == STATUS_NONE && rand() % 100 < 5) {
+            if (gs->player->active_buff.type == STATUS_NONE && rand() % 100 < BUFF_CHANCE_PERCENT) {
                 int effect = (rand() % 3) + 1;
                 gs->player->active_buff.type = effect;
                 gs->player->active_buff.steps_left = 10;

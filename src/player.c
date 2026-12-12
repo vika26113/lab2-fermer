@@ -56,6 +56,7 @@ Player* create_player(const char *preset_name) {
 
 void free_player(Player **p) { 
     if (*p != NULL) { 
+        print_stats(*p, NULL);
         printf("Память структуры по адресу %p освобождена\n", (void*)*p); 
         free(*p); 
         *p = NULL; 
